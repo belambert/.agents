@@ -1,0 +1,29 @@
+name: self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker://rhysd/actionlint:latest
+        with:
+          args: -color
+
+  lint:
+    uses: ./.github/workflows/python-lint.yml
+    with:
+      working-directory: tests/fixture
+
+  test:
+    uses: ./.github/workflows/python-test.yml
+    with:
+      python-versions: '["3.13", "3.14", "3.15"]'
+      working-directory: tests/fixture

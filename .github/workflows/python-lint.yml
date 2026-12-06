@@ -1,0 +1,31 @@
+name: python-lint
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: Python version to lint with.
+        type: string
+        default: "3.13"
+      working-directory:
+        description: Directory containing the project.
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ inputs.python-version }}
+      # uvx keeps lint independent of the project's deps; both tools still read pyproject config
+      - run: uvx isort --check-only --diff .
+      - run: uvx black --check --diff .
