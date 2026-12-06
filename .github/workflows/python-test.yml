@@ -1,0 +1,43 @@
+name: python-test
+
+on:
+  workflow_call:
+    inputs:
+      python-versions:
+        description: JSON list of Python versions to test on.
+        type: string
+        default: '["3.13"]'
+      working-directory:
+        description: Directory containing the project.
+        type: string
+        default: "."
+      sync-args:
+        description: Extra arguments for `uv sync`, e.g. `--all-extras`.
+        type: string
+        default: ""
+      pytest-args:
+        description: Extra arguments for pytest.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON(inputs.python-versions) }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - run: uv sync ${{ inputs.sync-args }}
+      - run: uv run pytest ${{ inputs.pytest-args }}
